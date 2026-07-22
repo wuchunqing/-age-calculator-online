@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Age Calculator Online — Years, Months, Days, Zodiac &amp; Next Birthday</title>
+  <meta name="description" content="Free age calculator online. Exact age in years, months &amp; days, total days lived, next birthday countdown, Western &amp; Chinese zodiac, generation &amp; milestones — inspired by Toolyard, SudoTool &amp; Toolbox365. Runs in your browser.">
+  <meta name="google-site-verification" content="uz_j2c_UOuyTXyW6W87egnN8gHCyfSqm3kyY_XEx62w" />
+  <meta name="theme-color" content="#E11D48">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --primary:#E11D48;--primary-dark:#BE123C;--primary-light:#FFE4E6;
+      --accent:#F43F5E;--ink:#881337;--muted:#64748B;--line:#E2E8F0;
+      --bg:#FFF1F2;--card:#fff;--radius:16px;
+      --shadow:0 8px 32px rgba(225,29,72,.08);
+      --ok:#059669;--warn:#D97706;
+    }
+    body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:#1E293B;line-height:1.65;font-size:15px}
+    .container{max-width:1080px;margin:0 auto;padding:0 20px}
+    header{background:#fff;border-bottom:1px solid var(--line);padding:16px 0;position:sticky;top:0;z-index:10}
+    .logo{font-size:20px;font-weight:800;color:var(--primary);text-decoration:none}
+    .hero{padding:36px 0 22px;text-align:center;background:linear-gradient(165deg,#FFE4E6,#FECDD3 50%,#FFF1F2)}
+    .hero-badge{display:inline-block;background:var(--primary-light);color:var(--primary-dark);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:6px 14px;border-radius:999px;margin-bottom:12px}
+    .hero h1{font-size:clamp(26px,4vw,38px);font-weight:800;color:var(--ink);margin-bottom:8px;letter-spacing:-.02em}
+    .hero p{max-width:720px;margin:0 auto;color:var(--muted);font-size:15px}
+    .metrics{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+    .metric-pill{padding:8px 14px;background:#fff;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:700;color:var(--ink)}
+    .metric-pill span{color:var(--primary)}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:24px;align-items:start;margin:28px 0}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:28px;position:relative;z-index:5;display:flex;flex-direction:column;gap:14px}
+    .card h2{font-size:18px;font-weight:800;color:var(--ink);margin:0}
+    .card .sub{font-size:13px;color:var(--muted);margin:0}
+    .sec-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--primary-dark);margin:2px 0 0}
+    .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .field input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:15px;font-weight:600;background:#fff;color:#0F172A}
+    .field input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(225,29,72,.12)}
+    .opt-row{display:flex;gap:8px;flex-wrap:wrap}
+    .opt-btn{padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted);pointer-events:auto;position:relative;z-index:6}
+    .opt-btn.active,.opt-btn:hover{border-color:var(--primary);background:var(--primary-light);color:var(--primary-dark)}
+    .hint{font-size:12px;color:var(--muted);padding:11px 12px;background:#F8FAFC;border-radius:10px;border-left:3px solid var(--accent);margin:0}
+    .btn-row{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:6}
+    .btn-main,.btn-ghost{position:relative;z-index:6;cursor:pointer;touch-action:manipulation;-webkit-appearance:none;appearance:none;pointer-events:auto}
+    .btn-main{flex:1;min-width:120px;padding:14px 18px;background:linear-gradient(135deg,#F43F5E,#E11D48);color:#fff;border:none;border-radius:11px;font:inherit;font-size:15px;font-weight:800}
+    .btn-ghost{padding:14px 16px;border:1.5px solid var(--line);border-radius:11px;background:#fff;font:inherit;font-size:13px;font-weight:700;color:var(--muted)}
+    .btn-ghost.ok{border-color:#FECDD3;background:#FFF1F2;color:var(--primary-dark)}
+    .headline{padding:18px;border-radius:16px;background:linear-gradient(145deg,#F43F5E,#E11D48);color:#fff;text-align:center}
+    .headline .big{font-size:clamp(22px,3.5vw,30px);font-weight:900;letter-spacing:-.02em;line-height:1.25}
+    .headline .small{margin-top:6px;font-size:13px;opacity:.9;font-weight:600}
+    .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .stat{background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+    .stat .k{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+    .stat .v{font-size:14px;font-weight:800;color:var(--primary-dark);font-variant-numeric:tabular-nums;word-break:break-word}
+    .stat.accent{background:linear-gradient(145deg,#F43F5E,#E11D48);border:none;color:#fff}
+    .stat.accent .k{color:rgba(255,255,255,.85)}
+    .stat.accent .v{color:#fff}
+    .progress{height:10px;background:#F1F5F9;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+    .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#F43F5E,#E11D48);border-radius:999px;transition:width .35s ease}
+    .fact-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .fact{padding:12px;background:#F8FAFC;border:1px solid var(--line);border-radius:12px}
+    .fact .k{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+    .fact .v{font-size:14px;font-weight:800;color:var(--ink)}
+    .milestone-table{width:100%;border-collapse:collapse;font-size:13px}
+    .milestone-table th,.milestone-table td{padding:8px 6px;border-bottom:1px dashed var(--line);text-align:left}
+    .milestone-table th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+    .milestone-table td:last-child,.milestone-table th:last-child{text-align:right}
+    .milestone-table tr.done td{color:var(--ok);font-weight:700}
+    .milestone-table tr.next td{background:var(--primary-light);color:var(--primary-dark);font-weight:800}
+    .status{display:none;padding:11px 12px;border-radius:10px;font-size:13px;font-weight:600}
+    .status.show{display:block}
+    .status.err{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B}
+    .status.ok{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
+    .tip-box,.note-box{padding:12px;border-radius:10px;font-size:12px;line-height:1.6;margin:0}
+    .tip-box{background:var(--primary-light);border:1px solid #FECDD3;color:var(--primary-dark)}
+    .note-box{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
+    .sidebar{display:flex;flex-direction:column;gap:14px}
+    .sidebar-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+    .sidebar-card h3{font-size:14px;font-weight:800;margin-bottom:10px}
+    .ref-table{width:100%;font-size:12px;border-collapse:collapse}
+    .ref-table td{padding:6px 0;border-bottom:1px dashed var(--line)}
+    .ref-table td:last-child{text-align:right;font-weight:700}
+    .sidebar-list{list-style:none;font-size:12px;color:var(--muted);line-height:1.9}
+    .guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}
+    .guide-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+    .guide-card h2{font-size:16px;font-weight:800;margin-bottom:8px}
+    .guide-card p,.guide-card li{font-size:14px;color:var(--muted)}
+    .guide-card ul{padding-left:18px;margin-top:6px}
+    .formula-box{background:#0F172A;color:#E2E8F0;border-radius:10px;padding:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.7;margin:12px 0;overflow:auto}
+    .content-block{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 20px}
+    .content-block h2{font-size:17px;font-weight:800;color:var(--ink);margin-bottom:8px}
+    .content-block p,.content-block li{font-size:14px;color:var(--muted)}
+    .content-block ul{padding-left:18px;margin-top:8px}
+    .content-block li{margin-bottom:4px}
+    .steps{display:grid;gap:10px;margin-top:10px}
+    .step{display:flex;gap:12px;padding:12px;background:#F8FAFC;border:1px solid var(--line);border-radius:12px;font-size:13px;color:var(--muted)}
+    .step b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;font-size:12px;flex-shrink:0}
+    details{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+    details[open]{border-color:var(--primary)}
+    summary{padding:13px 16px;font-weight:700;cursor:pointer;list-style:none;font-size:14px}
+    summary::-webkit-details-marker{display:none}
+    details p{padding:0 16px 14px;font-size:13px;color:var(--muted);line-height:1.65}
+    footer{text-align:center;padding:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);background:#fff;margin-top:20px}
+    .ad-top,.ad-sidebar,.ad-bottom,.ad-mid{display:flex;justify-content:center;align-items:center;margin:16px auto;overflow:hidden;min-height:50px;background:transparent;position:relative;z-index:0}
+    .ad-top{width:100%;max-width:728px;min-height:90px}
+    .ad-mid{width:100%;max-width:728px;min-height:90px;margin:8px auto 24px}
+    .ad-sidebar{width:100%;max-width:300px;min-height:250px;border-radius:var(--radius)}
+    .ad-bottom{width:100%;max-width:320px;min-height:50px}
+    .sec-title{font-size:18px;font-weight:800;margin-bottom:12px;color:var(--ink)}
+    .more-tools{margin:28px 0 8px;padding:20px;background:#fff;border:1px solid var(--line);border-radius:16px}
+    .more-tools h2{font-size:15px;font-weight:800;color:var(--ink);margin-bottom:12px}
+    .more-tools .links{display:flex;flex-wrap:wrap;gap:8px}
+    .more-tools a{font-size:12px;font-weight:700;color:var(--primary-dark);text-decoration:none;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#fff}
+    .more-tools a:hover{border-color:var(--primary);background:var(--primary-light)}
+    @media(max-width:860px){
+      .layout,.field-grid,.guide-grid,.fact-grid{grid-template-columns:1fr}
+      .stat-grid{grid-template-columns:repeat(2,1fr)}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container"><a href="../" class="logo">Age Calculator Online</a></div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <span class="hero-badge">Exact Age · Zodiac · Milestones · Private</span>
+    <h1>Age Calculator Online</h1>
+    <p>Calculate your exact age in years, months and days — plus total days lived, next birthday countdown, Western &amp; Chinese zodiac, generation and milestone dates. Inspired by Toolyard, SudoTool &amp; Toolbox365. Runs entirely in your browser.</p>
+    <div class="metrics">
+      <div class="metric-pill"><span>Exact</span> Y / M / D</div>
+      <div class="metric-pill"><span>Leap years</span> calendar-walk</div>
+      <div class="metric-pill"><span>Privacy</span> no upload</div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="ad-top">
+    <script>
+      atOptions = {
+        'key' : 'b31a21d357a574f5abfe948e08497cc3',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script src="https://www.highperformanceformat.com/b31a21d357a574f5abfe948e08497cc3/invoke.js"></script>
+    <!-- 顶部广告脚本（加了属性） -->
+    <script data-cfasync="false" src="https://adsterra-xxx1.js"></script>
+  </div>
+</div>
+
+<div class="container">
+  <div class="layout">
+    <main class="card">
+      <h2>Calculate your age</h2>
+      <p class="sub">Pick a date of birth and an “Age at” date (defaults to today). Results update instantly — leap years and Feb 29 birthdays are handled correctly.</p>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="dob">Date of birth</label>
+          <input type="date" id="dob" required>
+        </div>
+        <div class="field">
+          <label for="at">Age at</label>
+          <input type="date" id="at" required>
+        </div>
+      </div>
+
+      <div class="sec-label">Quick presets</div>
+      <div class="opt-row" id="presets">
+        <button type="button" class="opt-btn active" data-preset="today">Today</button>
+        <button type="button" class="opt-btn" data-preset="18">On my 18th</button>
+        <button type="button" class="opt-btn" data-preset="21">On my 21st</button>
+        <button type="button" class="opt-btn" data-preset="40">On my 40th</button>
+        <button type="button" class="opt-btn" data-preset="50">On my 50th</button>
+        <button type="button" class="opt-btn" data-preset="65">Age at 65</button>
+        <button type="button" class="opt-btn" data-preset="next">Next birthday</button>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-main" id="btnCalc">Calculate Age</button>
+        <button type="button" class="btn-ghost" id="btnCopy">Copy summary</button>
+        <button type="button" class="btn-ghost" id="btnReset">Reset</button>
+      </div>
+
+      <div class="status" id="status"></div>
+
+      <div id="results" style="display:none;flex-direction:column;gap:14px">
+        <div class="headline">
+          <div class="big" id="ageHeadline">—</div>
+          <div class="small" id="ageSub">—</div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat accent"><div class="k">Years</div><div class="v" id="sYears">—</div></div>
+          <div class="stat"><div class="k">Months</div><div class="v" id="sMonths">—</div></div>
+          <div class="stat"><div class="k">Days</div><div class="v" id="sDays">—</div></div>
+          <div class="stat"><div class="k">Total days</div><div class="v" id="sTotalDays">—</div></div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat"><div class="k">Total weeks</div><div class="v" id="sWeeks">—</div></div>
+          <div class="stat"><div class="k">Total hours</div><div class="v" id="sHours">—</div></div>
+          <div class="stat"><div class="k">Total minutes</div><div class="v" id="sMinutes">—</div></div>
+          <div class="stat"><div class="k">Live seconds</div><div class="v" id="sSeconds">—</div></div>
+        </div>
+
+        <div>
+          <div class="sec-label" style="margin-bottom:8px">Year progress to next birthday</div>
+          <div class="progress" aria-hidden="true"><i id="yearBar"></i></div>
+          <p class="hint" id="yearHint" style="margin-top:8px;border:none;padding:0;background:transparent">—</p>
+        </div>
+
+        <div class="sec-label">Facts</div>
+        <div class="fact-grid">
+          <div class="fact"><div class="k">Born on</div><div class="v" id="fBornDow">—</div></div>
+          <div class="fact"><div class="k">Next birthday</div><div class="v" id="fNextBday">—</div></div>
+          <div class="fact"><div class="k">Western zodiac</div><div class="v" id="fZodiac">—</div></div>
+          <div class="fact"><div class="k">Chinese zodiac</div><div class="v" id="fChinese">—</div></div>
+          <div class="fact"><div class="k">Generation</div><div class="v" id="fGen">—</div></div>
+          <div class="fact"><div class="k">Countdown</div><div class="v" id="fCountdown">—</div></div>
+        </div>
+
+        <div class="sec-label">Milestone birthdays</div>
+        <table class="milestone-table" id="milestones">
+          <thead><tr><th>Age</th><th>Date</th><th>Weekday</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+
+        <div class="tip-box"><strong>Tip:</strong> Use “Age at” to check eligibility for voting, driving, drinking, or retirement by a specific deadline — set the target date instead of today.</div>
+        <div class="note-box"><strong>Note:</strong> Age ticks over at local midnight on your birth month/day. Time of birth is not used (most people don’t recall the exact hour). Feb 29 birthdays celebrate on March 1 in non-leap years.</div>
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <h3>Example</h3>
+        <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:10px">Born 15 Aug 1990 · Age at 12 May 2026 → <strong>35 years, 8 months, 27 days</strong> · ~13,054 days lived · Leo · next birthday ~96 days.</p>
+        <table class="ref-table">
+          <tr><td>Exact age</td><td>Y + M + D</td></tr>
+          <tr><td>Leap years</td><td>Calendar walk</td></tr>
+          <tr><td>Feb 29</td><td>→ Mar 1</td></tr>
+        </table>
+      </div>
+      <div class="sidebar-card">
+        <h3>Common ages</h3>
+        <ul class="sidebar-list">
+          <li>18 — adulthood (many countries)</li>
+          <li>21 — US legal drinking</li>
+          <li>65 — common retirement marker</li>
+          <li>10,000 days ≈ 27.4 years</li>
+        </ul>
+      </div>
+      <div class="ad-sidebar">
+        <script>atOptions={'key':'5b2625d96c11d7b599cea160717bc0f6','format':'iframe','height':250,'width':300,'params':{}};</script>
+        <script src="https://www.highperformanceformat.com/5b2625d96c11d7b599cea160717bc0f6/invoke.js"></script>
+      </div>
+    </aside>
+  </div>
+
+  <section class="guide-grid">
+    <div class="guide-card">
+      <h2>How exact age is computed</h2>
+      <p>We walk the Gregorian calendar — full years between dates, then remaining months, then leftover days — instead of dividing by 365.25. Month lengths and leap days stay correct.</p>
+      <div class="formula-box">years = floor(calendar years)<br>then months, then days<br>(borrow if day &lt; 0)</div>
+    </div>
+    <div class="guide-card">
+      <h2>What else you get</h2>
+      <ul>
+        <li>Total weeks / days / hours</li>
+        <li>Live seconds counter</li>
+        <li>Next birthday + weekday</li>
+        <li>Western &amp; Chinese zodiac</li>
+        <li>Generation label &amp; milestones</li>
+      </ul>
+    </div>
+    <div class="guide-card">
+      <h2>When to use this</h2>
+      <ul>
+        <li>Legal / form exact age</li>
+        <li>Eligibility by a deadline</li>
+        <li>Party &amp; trip planning</li>
+        <li>10,000-day milestones</li>
+        <li>Fun zodiac / generation facts</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="ad-mid">
+    <!-- 文中广告脚本（加了属性） -->
+    <script data-cfasync="false" src="https://adsterra-xxx2.js"></script>
+  </div>
+
+  <div class="content-block">
+    <h2>How to use the age calculator</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><span>Enter your <strong>date of birth</strong>. Optionally change <strong>Age at</strong> from today to any past or future date.</span></div>
+      <div class="step"><b>2</b><span>Use presets (18th, 21st, 40th, 65th, next birthday) for common milestones, or leave “Today” selected.</span></div>
+      <div class="step"><b>3</b><span>Click <strong>Calculate Age</strong> — or just change a date; results refresh automatically.</span></div>
+      <div class="step"><b>4</b><span>Read the headline age, totals, countdown, zodiac, and the milestone table. Copy a summary if you need it elsewhere.</span></div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h2>Exact age vs total days lived</h2>
+    <p><strong>Years, months, and days</strong> is the traditional way to state age on forms — it respects uneven month lengths. <strong>Total days</strong> is a smoother continuous count (and the basis for 10,000-day celebrations). Both are useful; this tool shows both, plus weeks, hours, minutes, and a live seconds tick when “Age at” is today.</p>
+  </div>
+
+  <div class="content-block">
+    <h2>Zodiac, generation &amp; leap days</h2>
+    <p>Western sun signs use classic tropical date ranges (Aries through Pisces). Chinese zodiac animals follow the 12-year cycle (Rat anchored at 1900 for the Gregorian year approximation). Generation bands follow common US cohort labels (Boomers → Gen Alpha). If you were born on <strong>29 February</strong>, non-leap years celebrate on <strong>1 March</strong> — the convention used by many civil systems and online calculators.</p>
+  </div>
+
+  <h2 class="sec-title">FAQ</h2>
+  <details>
+    <summary>Is my birth date uploaded to a server?</summary>
+    <p>No. All math runs in your browser with JavaScript. Dates never leave your device — suitable for private or sensitive use.</p>
+  </details>
+  <details>
+    <summary>Why does my age differ by a day from another site?</summary>
+    <p>Most differences come from time zones (this tool uses local midnight) or whether Feb 29 is mapped to Feb 28 or March 1. We use March 1 in non-leap years, matching Toolyard-style calculators.</p>
+  </details>
+  <details>
+    <summary>Can I calculate age on a future date?</summary>
+    <p>Yes. Set “Age at” to any future date to see how old you will be — useful for voting, driving, drinking, or retirement deadlines.</p>
+  </details>
+  <details>
+    <summary>Does time of birth matter?</summary>
+    <p>Not here. Age advances at local midnight on your birth month/day. Hour-of-birth calculators need a precise birth time and timezone.</p>
+  </details>
+  <details>
+    <summary>Are zodiac and generation scientific?</summary>
+    <p>No — they are cultural labels for entertainment and curiosity. Exact age and day counts are the precise, calendar-based results.</p>
+  </details>
+  <details>
+    <summary>What about Chinese New Year for Chinese zodiac?</summary>
+    <p>This tool uses the Gregorian birth year for a quick animal label (common on age calculators). Official Chinese zodiac for people born in January–February may follow the lunar new year instead.</p>
+  </details>
+</div>
+
+<div class="container">
+  <div class="ad-bottom">
+    <script>
+      atOptions = {
+        'key' : '5a3667e1a909df26029e97d7d01cf2b5',
+        'format' : 'iframe',
+        'height' : 50,
+        'width' : 320,
+        'params' : {}
+      };
+    </script>
+    <script src="https://www.highperformanceformat.com/5a3667e1a909df26029e97d7d01cf2b5/invoke.js"></script>
+    <!-- 底部广告脚本（加了属性） -->
+    <script data-cfasync="false" src="https://adsterra-xxx3.js"></script>
+  </div>
+</div>
+
+<div class="container">
+  <div class="more-tools">
+    <h2>More tools on QuickCalc Hub</h2>
+    <div class="links">
+      <a href="../ns-83/">BMR Calculator (Male)</a>
+      <a href="../ns-84/">10K Pace Calculator</a>
+      <a href="../ns-39/">Epoch Converter</a>
+      <a href="../ns-87/">Hex Color Converter</a>
+      <a href="../">All tools</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">Age Calculator Online — client-side exact age, zodiac &amp; milestones inspired by Toolyard, SudoTool &amp; Toolbox365. Educational use only.</div>
+</footer>
+
+<script>
+(function(){
+  var DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var CN=['Rat','Ox','Tiger','Rabbit','Dragon','Snake','Horse','Goat','Monkey','Rooster','Dog','Pig'];
+  var MILESTONES=[18,21,30,40,50,65,80,100];
+  var liveTimer=null;
+  var lastDob=null, lastAt=null;
+
+  function byId(id){ return document.getElementById(id); }
+
+  function pad(n){ return n<10?'0'+n:''+n; }
+
+  function toISO(d){
+    return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  }
+
+  function parseISO(s){
+    if(!s) return null;
+    var p=s.split('-');
+    if(p.length!==3) return null;
+    var y=+p[0], m=+p[1], d=+p[2];
+    if(!y||!m||!d) return null;
+    var dt=new Date(y, m-1, d);
+    if(dt.getFullYear()!==y || dt.getMonth()!==m-1 || dt.getDate()!==d) return null;
+    return dt;
+  }
+
+  function isLeap(y){ return (y%4===0 && y%100!==0) || (y%400===0); }
+
+  function daysInMonth(y, m0){ return new Date(y, m0+1, 0).getDate(); }
+
+  /** Anniversary of (m,d) in year y; Feb 29 → Mar 1 in non-leap years */
+  function anniversaryInYear(y, month0, day){
+    if(month0===1 && day===29 && !isLeap(y)) return new Date(y, 2, 1);
+    var dim=daysInMonth(y, month0);
+    return new Date(y, month0, Math.min(day, dim));
+  }
+
+  function addYears(dob, n){
+    return anniversaryInYear(dob.getFullYear()+n, dob.getMonth(), dob.getDate());
+  }
+
+  function diffYMD(from, to){
+    var y=to.getFullYear()-from.getFullYear();
+    var m=to.getMonth()-from.getMonth();
+    var d=to.getDate()-from.getDate();
+    if(d<0){
+      m--;
+      var prevMonth=to.getMonth()-1;
+      var prevYear=to.getFullYear();
+      if(prevMonth<0){ prevMonth=11; prevYear--; }
+      d+=daysInMonth(prevYear, prevMonth);
+    }
+    if(m<0){ y--; m+=12; }
+    return {y:y, m:m, d:d};
+  }
+
+  function dayDiff(a, b){
+    var ms=Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate());
+    return Math.round(ms/86400000);
+  }
+
+  function fmtDate(d){
+    return DOW[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear();
+  }
+
+  function fmtNum(n){
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  }
+
+  function westernZodiac(m0, day){
+    var md=(m0+1)*100+day;
+    if(md>=321 && md<=419) return {sign:'Aries', glyph:'♈', element:'Fire'};
+    if(md>=420 && md<=520) return {sign:'Taurus', glyph:'♉', element:'Earth'};
+    if(md>=521 && md<=620) return {sign:'Gemini', glyph:'♊', element:'Air'};
+    if(md>=621 && md<=722) return {sign:'Cancer', glyph:'♋', element:'Water'};
+    if(md>=723 && md<=822) return {sign:'Leo', glyph:'♌', element:'Fire'};
+    if(md>=823 && md<=922) return {sign:'Virgo', glyph:'♍', element:'Earth'};
+    if(md>=923 && md<=1022) return {sign:'Libra', glyph:'♎', element:'Air'};
+    if(md>=1023 && md<=1121) return {sign:'Scorpio', glyph:'♏', element:'Water'};
+    if(md>=1122 && md<=1221) return {sign:'Sagittarius', glyph:'♐', element:'Fire'};
+    if(md>=1222 || md<=119) return {sign:'Capricorn', glyph:'♑', element:'Earth'};
+    if(md<=218) return {sign:'Aquarius', glyph:'♒', element:'Air'};
+    return {sign:'Pisces', glyph:'♓', element:'Water'};
+  }
+
+  function chineseZodiac(year){
+    var i=((year-1900)%12+12)%12;
+    return CN[i];
+  }
+
+  function generation(year){
+    if(year<=1945) return 'Silent Generation';
+    if(year<=1964) return 'Baby Boomer';
+    if(year<=1980) return 'Generation X';
+    if(year<=1996) return 'Millennial';
+    if(year<=2012) return 'Generation Z';
+    return 'Generation Alpha';
+  }
+
+  function nextBirthday(dob, from){
+    var cand=anniversaryInYear(from.getFullYear(), dob.getMonth(), dob.getDate());
+    /* Use < not <= so "today is birthday" returns today (0 days left) */
+    if(cand<from) cand=anniversaryInYear(from.getFullYear()+1, dob.getMonth(), dob.getDate());
+    return cand;
+  }
+
+  function showStatus(msg, ok){
+    var el=byId('status');
+    el.textContent=msg;
+    el.className='status show '+(ok?'ok':'err');
+  }
+
+  function clearStatus(){
+    byId('status').className='status';
+  }
+
+  function setPresetActive(name){
+    var btns=byId('presets').querySelectorAll('.opt-btn');
+    for(var i=0;i<btns.length;i++){
+      btns[i].classList.toggle('active', btns[i].getAttribute('data-preset')===name);
+    }
+  }
+
+  function applyPreset(name){
+    var dob=parseISO(byId('dob').value);
+    if(!dob && name!=='today'){
+      showStatus('Enter a date of birth first.', false);
+      return;
+    }
+    var today=new Date(); today=new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    var at=today;
+    if(name==='today') at=today;
+    else if(name==='next') at=nextBirthday(dob, today);
+    else{
+      var n=+name;
+      at=addYears(dob, n);
+    }
+    byId('at').value=toISO(at);
+    setPresetActive(name);
+    calculate();
+  }
+
+  function stopLive(){
+    if(liveTimer){ clearInterval(liveTimer); liveTimer=null; }
+  }
+
+  function startLive(dob){
+    stopLive();
+    function tick(){
+      var now=new Date();
+      var start=new Date(dob.getFullYear(), dob.getMonth(), dob.getDate());
+      var sec=Math.floor((now-start)/1000);
+      if(sec<0) sec=0;
+      byId('sSeconds').textContent=fmtNum(sec);
+    }
+    tick();
+    liveTimer=setInterval(tick, 1000);
+  }
+
+  function calculate(){
+    clearStatus();
+    var dob=parseISO(byId('dob').value);
+    var at=parseISO(byId('at').value);
+    if(!dob || !at){
+      showStatus('Please enter valid dates.', false);
+      byId('results').style.display='none';
+      stopLive();
+      return;
+    }
+    if(at<dob){
+      showStatus('“Age at” must be on or after the date of birth.', false);
+      byId('results').style.display='none';
+      stopLive();
+      return;
+    }
+
+    lastDob=dob; lastAt=at;
+    var age=diffYMD(dob, at);
+    var totalDays=dayDiff(dob, at);
+    var weeks=Math.floor(totalDays/7);
+    var hours=totalDays*24;
+    var minutes=hours*60;
+
+    var zod=westernZodiac(dob.getMonth(), dob.getDate());
+    var next=nextBirthday(dob, at);
+    var daysToNext=dayDiff(at, next);
+    var pct;
+    if(daysToNext===0){
+      /* New age year starts today */
+      pct=0;
+    } else {
+      var prev=anniversaryInYear(next.getFullYear()-1, dob.getMonth(), dob.getDate());
+      if(prev>at) prev=anniversaryInYear(at.getFullYear()-1, dob.getMonth(), dob.getDate());
+      var span=dayDiff(prev, next);
+      if(span<=0) span=365;
+      var elapsed=dayDiff(prev, at);
+      if(elapsed<0) elapsed=0;
+      if(elapsed>span) elapsed=span;
+      pct=Math.round((elapsed/span)*1000)/10;
+    }
+
+    byId('results').style.display='flex';
+    byId('ageHeadline').textContent=age.y+' years, '+age.m+' months, '+age.d+' days';
+    byId('ageSub').textContent='From '+fmtDate(dob)+' → '+fmtDate(at);
+    byId('sYears').textContent=age.y;
+    byId('sMonths').textContent=age.m;
+    byId('sDays').textContent=age.d;
+    byId('sTotalDays').textContent=fmtNum(totalDays);
+    byId('sWeeks').textContent=fmtNum(weeks);
+    byId('sHours').textContent=fmtNum(hours);
+    byId('sMinutes').textContent=fmtNum(minutes);
+
+    var today=new Date(); today=new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if(toISO(at)===toISO(today)){
+      startLive(dob);
+    } else {
+      stopLive();
+      byId('sSeconds').textContent=fmtNum(totalDays*86400);
+    }
+
+    byId('yearBar').style.width=pct+'%';
+    if(daysToNext===0){
+      byId('yearHint').textContent='Happy birthday! A new age year starts today (0% progress).';
+    } else {
+      byId('yearHint').textContent=pct+'% through the current age year · '+daysToNext+' day'+(daysToNext===1?'':'s')+' until next birthday';
+    }
+
+    byId('fBornDow').textContent=DOW[dob.getDay()];
+    byId('fNextBday').textContent=fmtDate(next);
+    byId('fZodiac').textContent=zod.glyph+' '+zod.sign+' · '+zod.element;
+    byId('fChinese').textContent=chineseZodiac(dob.getFullYear());
+    byId('fGen').textContent=generation(dob.getFullYear());
+    byId('fCountdown').textContent=daysToNext===0?'Happy birthday!':(daysToNext+' days · '+DOW[next.getDay()]);
+
+    var tbody=byId('milestones').querySelector('tbody');
+    tbody.innerHTML='';
+    var nextMarked=false;
+    for(var i=0;i<MILESTONES.length;i++){
+      var n=MILESTONES[i];
+      var dt=addYears(dob, n);
+      var tr=document.createElement('tr');
+      var status, cls='';
+      if(dt<=at){ status='Passed'; cls='done'; }
+      else if(!nextMarked){ status='Upcoming'; cls='next'; nextMarked=true; }
+      else { status='Future'; }
+      tr.className=cls;
+      tr.innerHTML='<td>'+n+'</td><td>'+fmtDate(dt)+'</td><td>'+DOW[dt.getDay()]+'</td><td>'+status+'</td>';
+      tbody.appendChild(tr);
+    }
+  }
+
+  function copySummary(){
+    if(!lastDob || !lastAt){ showStatus('Calculate an age first.', false); return; }
+    var age=diffYMD(lastDob, lastAt);
+    var zod=westernZodiac(lastDob.getMonth(), lastDob.getDate());
+    var next=nextBirthday(lastDob, lastAt);
+    var text=[
+      'Age: '+age.y+' years, '+age.m+' months, '+age.d+' days',
+      'From: '+toISO(lastDob)+' → '+toISO(lastAt),
+      'Total days: '+dayDiff(lastDob, lastAt),
+      'Born on: '+DOW[lastDob.getDay()],
+      'Zodiac: '+zod.sign+' · Chinese: '+chineseZodiac(lastDob.getFullYear()),
+      'Generation: '+generation(lastDob.getFullYear()),
+      'Next birthday: '+toISO(next)+' ('+DOW[next.getDay()]+')'
+    ].join('\n');
+    function done(){
+      var btn=byId('btnCopy');
+      btn.classList.add('ok');
+      btn.textContent='Copied!';
+      setTimeout(function(){ btn.classList.remove('ok'); btn.textContent='Copy summary'; }, 1500);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){
+        window.prompt('Copy summary:', text);
+      });
+    } else {
+      window.prompt('Copy summary:', text);
+      done();
+    }
+  }
+
+  function resetForm(){
+    var today=new Date();
+    byId('dob').value='1990-08-15';
+    byId('at').value=toISO(new Date(today.getFullYear(), today.getMonth(), today.getDate()));
+    setPresetActive('today');
+    calculate();
+  }
+
+  byId('btnCalc').addEventListener('click', calculate);
+  byId('btnCopy').addEventListener('click', copySummary);
+  byId('btnReset').addEventListener('click', resetForm);
+  byId('dob').addEventListener('change', function(){ setPresetActive('today'); calculate(); });
+  byId('at').addEventListener('change', function(){ setPresetActive(''); calculate(); });
+
+  byId('presets').addEventListener('click', function(e){
+    var btn=e.target.closest('.opt-btn');
+    if(!btn) return;
+    applyPreset(btn.getAttribute('data-preset'));
+  });
+
+  // Init
+  (function(){
+    var today=new Date();
+    byId('dob').value='1990-08-15';
+    byId('at').value=toISO(new Date(today.getFullYear(), today.getMonth(), today.getDate()));
+    byId('dob').max=toISO(today);
+    calculate();
+  })();
+})();
+</script>
+</body>
+</html>
